@@ -11,6 +11,13 @@
 locals {
   coredns_forward_parameters = length(var.coredns_upstream_servers) > 0 ? ". ${join(" ", var.coredns_upstream_servers)}" : null
 
+  coredns_rewrite_plugin = length(var.coredns_rewrite_rules) > 0 ? [{
+    name = "rewrite"
+    configBlock = join("\n", [
+      for rule in var.coredns_rewrite_rules : "name regex ${rule.pattern} ${rule.replacement}"
+    ])
+  }] : []
+
   coredns_servers = [
     {
       zones = [
@@ -20,7 +27,7 @@ locals {
         }
       ]
       port = 53
-      plugins = [
+      plugins = concat([
         {
           name = "errors"
         },
@@ -63,7 +70,7 @@ locals {
         {
           name = "loadbalance"
         },
-      ]
+      ], local.coredns_rewrite_plugin)
     }
   ]
 }

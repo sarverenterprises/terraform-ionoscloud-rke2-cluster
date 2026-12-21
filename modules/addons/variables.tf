@@ -74,6 +74,20 @@ variable "coredns_upstream_servers" {
   }
 }
 
+variable "coredns_rewrite_rules" {
+  description = "Optional CoreDNS rewrite rules added to the default server block as `name regex <pattern> <replacement>` lines. Used with coredns_upstream_servers (the HelmChartConfig exists only when upstream servers are configured)."
+  type = list(object({
+    pattern     = string
+    replacement = string
+  }))
+  default = []
+
+  validation {
+    condition     = alltrue([for rule in var.coredns_rewrite_rules : can(regex("^\\S+$", rule.pattern)) && can(regex("^\\S+$", rule.replacement))])
+    error_message = "coredns_rewrite_rules pattern and replacement must each be a single token with no whitespace."
+  }
+}
+
 # =============================================================================
 # RKE2 / OS
 # =============================================================================
