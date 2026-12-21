@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Added `coredns_rewrite_rules` (optional, default empty): CoreDNS rewrite
+  rules rendered as `name regex <pattern> <replacement>` lines inside the
+  default server block when the addons-managed `rke2-coredns` HelmChartConfig
+  is enabled. Consumers use this to resolve selected private hostnames to
+  in-cluster Services without changing client URL, TLS SNI, or HTTP Host.
 - Added `envoy_gateway_escaped_slash_listener` (optional): a second, distinct-port
   plaintext HTTP listener on the default Gateway, hostname-scoped, so a
   `ClientTrafficPolicy` (notably `path.escapedSlashesAction: KeepUnchanged`) can
